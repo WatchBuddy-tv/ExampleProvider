@@ -5,15 +5,21 @@ from json             import dumps, loads
 from re               import compile, MULTILINE
 from contextlib       import suppress
 from urllib.parse     import unquote_plus
+import time
 
 class CanliTV(PluginBase):
     name        = "CanliTV"
     language    = "tr"
-    main_url    = "https://codeberg.org/ramazansancar/streams-tr/raw/branch/main/list.m3u"
-    favicon     = "https://www.google.com/s2/favicons?domain=codeberg.org&sz=64"
+    main_url    = "https://raw.githubusercontent.com/feroxx/test/refs/heads/main/Kanallar/canlitv.m3u"
+    favicon     = "https://upload.wikimedia.org/wikipedia/commons/6/6f/IPTV.png"
     description = "Türkiye odaklı canlı TV M3U listesi."
 
-    main_page = {"all": "Tümü"}
+    main_page = {"all" : "Tümü"}
+
+    _playlist_cache      = None
+    _playlist_cache_time = 0
+    _cache_ttl           = 1800  # 30 minutes cache
+    _main_page_cache     = None
 
     extinf_re     = compile(r'#EXTINF:-1(.*?),(.*)$')
     group_re      = compile(r'group-title="([^"]+)"')
@@ -24,6 +30,10 @@ class CanliTV(PluginBase):
     url_re        = compile(r'^(https?://[^\s]+)', MULTILINE)
     user_agent_re = compile(r'#EXTVLCOPT:http-user-agent=(.*)')
     referer_re    = compile(r'#EXTVLCOPT:http-referrer=(.*)')
+
+    def _wrap_plugin_methods(self):
+        """Canlı TV için otomatik TMDB ve altyazı zenginleştirmelerini devre dışı bırakır."""
+        pass
 
     @staticmethod
     def _encode(obj: dict) -> str:
@@ -42,6 +52,12 @@ class CanliTV(PluginBase):
         return None
 
     async def _get_playlist(self) -> list[dict]:
+        now = time.time()
+        cls = self.__class__
+        if cls._playlist_cache is not None and (now - cls._playlist_cache_time) < cls._cache_ttl:
+            self.main_page = dict(cls._main_page_cache)
+            return cls._playlist_cache
+
         istek = await self.httpx.get(self.main_url)
         istek.raise_for_status()
 
@@ -104,11 +120,15 @@ class CanliTV(PluginBase):
             if grup not in kategoriler:
                 kategoriler.append(grup)
 
-        dinamik_main_page = {"all": "Tümü"}
-        dinamik_main_page.update({kategori: kategori for kategori in kategoriler if kategori != "all"})
+        dinamik_main_page = {"all" : "Tümü"}
+        dinamik_main_page.update({kategori : kategori for kategori in kategoriler if kategori != "all"})
 
         self.main_page           = dinamik_main_page
         self.__class__.main_page = dict(dinamik_main_page)
+
+        cls._playlist_cache      = playlist
+        cls._playlist_cache_time = now
+        cls._main_page_cache     = dict(dinamik_main_page)
 
         return playlist
 
@@ -197,7 +217,7 @@ class CanliTV(PluginBase):
     async def load_links(self, url: str) -> list[ExtractResult]:
         kanal = self._decode(url)
         if not kanal:
-            kanal = {"title": "Canlı Yayın", "url": url}
+            kanal = {"title" : "Canlı Yayın", "url" : url}
 
         return [
             ExtractResult(
