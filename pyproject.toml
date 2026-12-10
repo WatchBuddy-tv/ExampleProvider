@@ -3,7 +3,7 @@ name            = "ExampleProvider"
 version         = "0.1.0"
 requires-python = ">=3.14"
 dependencies    = [
-    "Kekik>=2.0.2",
+    "Kekik==2.1.0",
     "httpx[http2]",
     "fastapi",
     "uvicorn",
