@@ -139,10 +139,12 @@ class Stremio(PluginBase):
             for res in results:
                 if isinstance(res, Exception):
                     continue
+
                 if isinstance(res, list):
                     links.extend(res)
                 elif res:
                     links.append(res)
+
             return links
         except Exception:
             return []
@@ -161,4 +163,5 @@ class Stremio(PluginBase):
         for res in results:
             if isinstance(res, list):
                 links.extend(res)
+
         return links

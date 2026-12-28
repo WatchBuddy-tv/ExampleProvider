@@ -53,8 +53,10 @@ class ProviderValidator:
     def _validate_schema(self, obj, model_cls) -> tuple[bool, str]:
         if not obj:
             return False, "Empty Object"
+
         if not isinstance(obj, model_cls):
             return False, f"Type Mismatch: Expected {model_cls.__name__}, got {type(obj).__name__}"
+
         try:
             model_cls(**obj.model_dump())
             return True, "Schema OK"
@@ -107,6 +109,7 @@ class ProviderValidator:
             result.update({"status" : "✅", "message" : f"Discovery: {len(items)} items", "data" : choice(items)})
         except Exception as e:
             result["message"] = f"Discovery Error: {str(e)}"
+
         return result
 
     async def test_search(self, plugin, query: str = "A") -> dict:
@@ -123,6 +126,7 @@ class ProviderValidator:
             result.update({"status" : "✅", "message" : f"Search: {len(items)} results", "data" : choice(items)})
         except Exception as e:
             result["message"] = f"Search Error: {str(e)}"
+
         return result
 
     async def test_load_item(self, plugin, test_url: str) -> dict:
@@ -182,6 +186,7 @@ class ProviderValidator:
                 if ep_count > 5:
                     for ep in item.episodes[:3]:
                         ep_table.add_row(str(ep.season), str(ep.episode), ep.title, ep.url)
+
                     ep_table.add_row("..", "..", "[italic]... nested episodes ...[/]", "...")
                     ep = item.episodes[-1]
                     ep_table.add_row(str(ep.season), str(ep.episode), ep.title, ep.url)
@@ -197,6 +202,7 @@ class ProviderValidator:
             result.update({"status" : "✅", "message" : "Metadata: OK", "data" : item})
         except Exception as e:
             result["message"] = f"Metadata Error: {str(e)}"
+
         return result
 
     async def test_load_links(self, plugin, test_url: str) -> dict:
@@ -224,6 +230,7 @@ class ProviderValidator:
             result.update({"status" : "✅", "message" : f"Streams: {len(links)} sources"})
         except Exception as e:
             result["message"] = f"Stream Error: {str(e)}"
+
         return result
 
     async def validate_plugin(self, plugin_name: str):
@@ -247,6 +254,7 @@ class ProviderValidator:
             report["steps"][key] = res["status"]
             if res.get("data"):
                 last_data = res["data"]
+
             if res["status"] != "✅":
                 console.print(f"   {res['status']} {res['message']}")
 

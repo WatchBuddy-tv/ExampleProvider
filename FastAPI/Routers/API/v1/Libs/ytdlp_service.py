@@ -49,6 +49,7 @@ async def ytdlp_extract_video_info(url: str, user_agent: str | None = None, refe
         cached = _cache.get(cache_key)
         if cached is not None:
             return cached
+
         if _neg_cache.get(cache_key) is not None:
             return None
 
@@ -59,6 +60,7 @@ async def ytdlp_extract_video_info(url: str, user_agent: str | None = None, refe
             _cache.set(cache_key, info)
         else:
             _neg_cache.set(cache_key, True)
+
     return info
 
 async def _extract_with_ytdlp(url: str, user_agent: str | None = None, referer: str | None = None):
@@ -76,6 +78,7 @@ async def _extract_with_ytdlp(url: str, user_agent: str | None = None, referer: 
         ]
         if user_agent:
             cmd.insert(-1, f"--user-agent={user_agent}")
+
         if referer:
             cmd.insert(-1, f"--referer={referer}")
 

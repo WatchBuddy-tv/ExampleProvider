@@ -22,7 +22,7 @@ class GenericSampleExtractor(ExtractorBase):
             url     = url,
             headers = {"Referer" : referer or self.main_url}
         )
-        html = response.text
+        html     = response.text
 
         # 2. Pattern Matching for Stream manifests
         # Generic regex to capture common manifest patterns (m3u8, mp4, etc.)

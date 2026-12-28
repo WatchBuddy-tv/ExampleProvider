@@ -48,9 +48,11 @@ class IPTVOrg(PluginBase):
         current = unquote_plus(url)
         with suppress(Exception):
             return loads(current)
+
         current = unquote_plus(current)
         with suppress(Exception):
             return loads(current)
+
         return None
 
     async def _get_playlist(self) -> list[dict]:
@@ -102,6 +104,7 @@ class IPTVOrg(PluginBase):
                 if not user_agent:
                     if ua_attr_eslesme := self.user_agent_attr_re.search(extinf_raw):
                         user_agent = ua_attr_eslesme.group(1).strip() or None
+
                 if not referer:
                     if ref_attr_eslesme := self.referer_attr_re.search(extinf_raw):
                         referer = ref_attr_eslesme.group(1).strip() or None
@@ -208,12 +211,14 @@ class IPTVOrg(PluginBase):
         aciklama = f"{kanal['group']} kategorisinden canlı yayın."
         if kanal.get("language"):
             aciklama += f" Dil: {kanal['language']}."
+
         if kanal.get("country"):
             aciklama += f" Ülke: {kanal['country']}."
 
         etiketler = [g.strip() for g in kanal["group"].split(";")] + ["Canlı TV", "IPTV"]
         if kanal.get("language"):
             etiketler.append(kanal["language"])
+
         if kanal.get("country"):
             etiketler.append(kanal["country"])
 

@@ -36,6 +36,7 @@ https_proxy = os.getenv("HTTPS_PROXY", None)
 def _is_valid_proxy(value: str | None) -> bool:
     if not value:
         return False
+
     cleaned = value.strip().lower()
     return cleaned not in ("none", "") and (cleaned.startswith("http://") or cleaned.startswith("https://"))
 

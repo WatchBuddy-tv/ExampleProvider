@@ -9,6 +9,7 @@ async def _ip_api_com(oturum: AsyncClient, hedef_ip: str) -> dict[str, str] | No
     veri     = response.json()
     if veri.get("status") == "fail":
         return None
+
     return {
         "ulke"   : veri.get("country") or "",
         "il"     : veri.get("regionName") or "",
@@ -23,6 +24,7 @@ async def _ipapi_co(oturum: AsyncClient, hedef_ip: str) -> dict[str, str] | None
     veri     = response.json()
     if veri.get("error"):
         return None
+
     return {
         "ulke"   : veri.get("country_name") or "",
         "il"     : veri.get("region") or "",
@@ -37,6 +39,7 @@ async def _ipinfo_io(oturum: AsyncClient, hedef_ip: str) -> dict[str, str] | Non
     veri     = response.json()
     if "bogon" in veri or not veri.get("country"):
         return None
+
     return {
         "ulke"   : veri.get("country") or "",
         "il"     : veri.get("region") or "",
@@ -68,6 +71,7 @@ async def ip_log(hedef_ip: str) -> dict[str, str]:
     # Cache'e ekle (max 128)
     if len(_ip_cache) >= 128:
         _ip_cache.pop(next(iter(_ip_cache)))
+
     _ip_cache[hedef_ip] = sonuc
 
     return sonuc

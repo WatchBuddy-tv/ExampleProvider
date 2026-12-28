@@ -9,6 +9,7 @@ def parse_extra_headers(raw: str | None) -> dict[str, str] | None:
     """'extra_headers' query param'ını (JSON obje) dict'e çözer. Bozuk/boş girişte sessizce None döner."""
     if not raw:
         return None
+
     try:
         parsed = json.loads(raw)
         return parsed if isinstance(parsed, dict) else None
@@ -149,7 +150,14 @@ def is_hls_segment(url: str) -> bool:
     segment_indicators = (".ts", ".m4s", ".aac", "seg-", "chunk-", "fragment", ".png", ".jpg", ".jpeg")
     return any(indicator in url_lower for indicator in segment_indicators)
 
-def rewrite_hls_manifest(content: bytes, base_url: str, referer: str = None, user_agent: str = None, force_proxy: bool = False, extra_headers: dict[str, str] | None = None) -> bytes:
+def rewrite_hls_manifest(
+    content       : bytes,
+    base_url      : str,
+    referer       : str                   = None,
+    user_agent    : str                   = None,
+    force_proxy   : bool                  = False,
+    extra_headers : dict[str, str] | None = None
+) -> bytes:
     """
     HLS manifest içindeki göreceli URL'leri işler.
 
@@ -185,10 +193,13 @@ def rewrite_hls_manifest(content: bytes, base_url: str, referer: str = None, use
                     proxy_url = f'/proxy/video?url={quote(absolute_url, safe="")}'
                     if referer:
                         proxy_url += f'&referer={quote(referer, safe="")}'
+
                     if user_agent:
                         proxy_url += f'&user_agent={quote(user_agent, safe="")}'
+
                     if force_proxy:
                         proxy_url += '&force_proxy=1'
+
                     proxy_url += extra_headers_q
                     return f'URI="{proxy_url}"'
 
@@ -210,10 +221,13 @@ def rewrite_hls_manifest(content: bytes, base_url: str, referer: str = None, use
                 proxy_url = f'/proxy/video?url={quote(absolute_url, safe="")}'
                 if referer:
                     proxy_url += f'&referer={quote(referer, safe="")}'
+
                 if user_agent:
                     proxy_url += f'&user_agent={quote(user_agent, safe="")}'
+
                 if force_proxy:
                     proxy_url += '&force_proxy=1'
+
                 proxy_url += extra_headers_q
                 new_lines.append(proxy_url)
 
@@ -254,10 +268,12 @@ def process_subtitle_content(content: bytes, content_type: str, url: str) -> byt
             text = _normalize_vtt_timestamps(text)
             if not text.startswith("WEBVTT"):
                 text = "WEBVTT\n\n" + text
+
             return text.encode("utf-8")
         except Exception:
             if not content.startswith(b"WEBVTT"):
                 return b"WEBVTT\n\n" + content
+
             return content
 
     # 3. SRT -> VTT Dönüşümü
@@ -275,6 +291,7 @@ def process_subtitle_content(content: bytes, content_type: str, url: str) -> byt
             text    = re.sub(r'(\d{2}:\d{2}:\d{2}),(\d{3})', r'\1.\2', text)  # Sadece timestamp virgülü
             if not text.startswith("WEBVTT"):
                 text = "WEBVTT\n\n" + text
+
             return text.encode("utf-8")
         except Exception as e:
             print(traceback.format_exc())

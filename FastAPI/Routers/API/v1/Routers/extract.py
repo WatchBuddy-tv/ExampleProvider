@@ -20,7 +20,9 @@ async def _get_domain_semaphore(url: str) -> asyncio.Semaphore:
         if domain not in _extraction_semaphores:
             if len(_extraction_semaphores) >= 64:
                 _extraction_semaphores.pop(next(iter(_extraction_semaphores)), None)
+
             _extraction_semaphores[domain] = asyncio.Semaphore(5)
+
         return _extraction_semaphores[domain]
 
 def _prune_bounded_cache(cache: dict, max_entries: int = 512):

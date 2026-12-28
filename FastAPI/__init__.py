@@ -48,6 +48,7 @@ async def lifespan(app: FastAPI):
                     if plugin:
                         with suppress(Exception):
                             await plugin.close()
+
                         removed_count += 1
                         konsol.log(f"[red][!] Plugin unavailable ({status_code or 'ERR'}) : {plugin.name} | {plugin.main_url}")
 

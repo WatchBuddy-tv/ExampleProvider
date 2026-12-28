@@ -20,7 +20,10 @@ async def get_main_page(request: Request, plugin: str = None, page: int = 1, enc
 
     _plugin = plugin if plugin in plugin_names else None
     if not _plugin:
-        return JSONResponse(status_code=410, content={"error" : f"{request.url.path}?plugin={_plugin or choice(plugin_names)}&page=1&encoded_url=&encoded_category="})
+        return JSONResponse(
+            status_code = 410,
+            content     = {"error" : f"{request.url.path}?plugin={_plugin or choice(plugin_names)}&page=1&encoded_url=&encoded_category="}
+        )
 
     cache_key = f"{_plugin}|{encoded_url}|{page}|{encoded_category}"
     cached    = _cache.get(cache_key)

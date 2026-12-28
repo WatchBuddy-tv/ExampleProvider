@@ -7,8 +7,8 @@ from time        import time
 import asyncio, os
 
 # ! ----------------------------------------» Güvenlik Listeleri
-_BLOCKED_IPS  = []
-_BLOCKED_ISPS = [
+_BLOCKED_IPS                 = []
+_BLOCKED_ISPS                = [
     "contabo", "digitalocean", "hetzner", "ovh", "linode", "amazon", "google", "azure",
     "vultr", "choopa", "m247", "alexhost", "datacamp", "zenlayer", "carat",
     "unitas", "alastyr", "veridyen", "radore", "dgn", "premierdc", "netasistan", "hosting", "datacenter"
@@ -39,8 +39,10 @@ def _prune_rate_limit_hits(now: float, cutoff: float):
     for key, hits in _rate_limit_hits.items():
         while hits and hits[0] <= cutoff:
             hits.popleft()
+
         if not hits:
             stale_keys.append(key)
+
     for key in stale_keys:
         _rate_limit_hits.pop(key, None)
 
@@ -106,6 +108,7 @@ async def guvenlik_duvari(request: Request, call_next):
             isp_bilgisi = " ".join(str(v) for v in ip_detay.values()).lower()
             if len(_ISP_CACHE) >= _ISP_CACHE_MAX_ENTRIES:
                 _ISP_CACHE.pop(next(iter(_ISP_CACHE)), None)
+
             _ISP_CACHE[client_ip] = isp_bilgisi
         except Exception:
             isp_bilgisi = ""

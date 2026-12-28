@@ -10,7 +10,16 @@ from urllib.parse         import unquote
 
 @proxy_router.get("/video")
 @proxy_router.head("/video")
-async def video_proxy(request: Request, url: str, referer: str = None, user_agent: str = None, force_proxy: str = None, title: str = None, subtitle_url: str = None, extra_headers: str = None):
+async def video_proxy(
+    request       : Request,
+    url           : str,
+    referer       : str = None,
+    user_agent    : str = None,
+    force_proxy   : str = None,
+    title         : str = None,
+    subtitle_url  : str = None,
+    extra_headers : str = None
+):
     """Video proxy endpoint'i"""
     decoded_url          = unquote(url)
     parsed_extra_headers = parse_extra_headers(extra_headers)

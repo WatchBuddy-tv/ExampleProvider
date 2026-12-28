@@ -46,9 +46,11 @@ class CanliTV(PluginBase):
         current = unquote_plus(url)
         with suppress(Exception):
             return loads(current)
+
         current = unquote_plus(current)
         with suppress(Exception):
             return loads(current)
+
         return None
 
     async def _get_playlist(self) -> list[dict]:
@@ -196,12 +198,14 @@ class CanliTV(PluginBase):
         aciklama = f"{kanal['group']} kategorisinden canlı yayın."
         if kanal.get("language"):
             aciklama += f" Dil: {kanal['language']}."
+
         if kanal.get("country"):
             aciklama += f" Ülke: {kanal['country']}."
 
         etiketler = [kanal["group"], "Canlı TV", "IPTV"]
         if kanal.get("language"):
             etiketler.append(kanal["language"])
+
         if kanal.get("country"):
             etiketler.append(kanal["country"])
 

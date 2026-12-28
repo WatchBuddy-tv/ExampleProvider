@@ -23,7 +23,9 @@ async def _get_plugin_semaphore(plugin_name: str) -> asyncio.Semaphore:
         if plugin_name not in _load_item_semaphores:
             if len(_load_item_semaphores) >= 64:
                 _load_item_semaphores.pop(next(iter(_load_item_semaphores)), None)
+
             _load_item_semaphores[plugin_name] = asyncio.Semaphore(10)
+
         return _load_item_semaphores[plugin_name]
 
 def _prune_bounded_cache(cache: dict, max_entries: int = 512):
