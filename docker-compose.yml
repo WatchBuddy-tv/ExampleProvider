@@ -17,4 +17,4 @@ services:
     networks:
       - local
     ports:
-      - 3310:3310
+      - ${HOST_PORT:-3310}:3310
