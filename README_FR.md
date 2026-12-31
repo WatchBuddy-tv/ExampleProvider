@@ -123,7 +123,7 @@ class MyPlugin(PluginBase):
     async def load_links(self, url: str) -> list[ExtractResult]:
         # self.collect_results(results, data)  — collecter les resultats (list/single/None)
         # self.deduplicate(results)             — deduplication par URL
-        # await self.async_cf_get(url)          — requete via une session navigateur (async)
+        # await self.http.get(url)              — requete via une session navigateur (async)
         # Le moteur appelle sync_subtitles(results) automatiquement apres load_links
         return links
 ```

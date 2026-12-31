@@ -98,6 +98,7 @@ async def _extract_with_ytdlp(url: str, user_agent: str | None = None, referer: 
             # wait_for coroutine'i iptal eder ama subprocess çalışmaya devam eder → zombie process leak
             process.kill()
             await process.wait()
+
             raise
 
         if process.returncode != 0:

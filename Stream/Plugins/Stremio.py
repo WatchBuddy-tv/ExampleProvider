@@ -30,7 +30,7 @@ class Stremio(PluginBase):
     async def get_main_page(self, page: int, url: str, category: str) -> list[MainPageResult]:
         """Fetch and parse main page results from Cinemeta catalogs"""
         # skip = (page - 1) * 20
-        req   = await self.httpx.get(f"{self.CINEMETA}/catalog/{url}.json?skip={(page - 1) * 20}")
+        req   = await self.http.get(f"{self.CINEMETA}/catalog/{url}.json?skip={(page - 1) * 20}")
         data  = req.json()
         metas = data.get('metas', [])
 
@@ -46,7 +46,7 @@ class Stremio(PluginBase):
 
     async def search(self, query: str) -> list[SearchResult]:
         """Search for content using Cinemeta's search functionality"""
-        req   = await self.httpx.get(f"{self.CINEMETA}/catalog/movie/top/search={quote(query)}.json")
+        req   = await self.http.get(f"{self.CINEMETA}/catalog/movie/top/search={quote(query)}.json")
         data  = req.json()
         metas = data.get('metas', [])
 
@@ -62,7 +62,7 @@ class Stremio(PluginBase):
     async def load_item(self, url: str) -> MovieInfo | SeriesInfo:
         """Load detailed metadata for a specific Movie or Series"""
         _type, _id = url.split("/")
-        req  = await self.httpx.get(f"{self.CINEMETA}/meta/{_type}/{_id}.json")
+        req  = await self.http.get(f"{self.CINEMETA}/meta/{_type}/{_id}.json")
         data = req.json()
         meta = data.get('meta', {})
 
@@ -100,7 +100,7 @@ class Stremio(PluginBase):
     async def _fetch_from_provider(self, base_url: str, provider_name: str, _type: str, _id: str) -> list[ExtractResult]:
         """Helper to fetch and extract streams from a Stremio addon provider"""
         try:
-            req = await self.httpx.get(f"{base_url}/stream/{_type}/{_id}.json", timeout=10.0)
+            req = await self.http.get(f"{base_url}/stream/{_type}/{_id}.json", timeout=10.0, strict=False)
             if req.status_code != 200:
                 return []
 

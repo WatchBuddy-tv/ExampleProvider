@@ -37,6 +37,7 @@ def _normalize_text(value: str) -> str:
     text = unicodedata.normalize("NFKD", text)
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
     text = text.casefold()
+
     return re.sub(r"\s+", " ", text).strip()
 
 def _tokenize(value: str) -> list[str]:
@@ -124,4 +125,5 @@ async def search(request: Request, plugin: str = None, query: str = None):
         return result
 
     result = await _dedup.run(cache_key, _load)
+
     return {**api_v1_global_message, "result" : result}

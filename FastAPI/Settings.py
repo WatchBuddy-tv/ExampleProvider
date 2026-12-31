@@ -38,6 +38,7 @@ def _is_valid_proxy(value: str | None) -> bool:
         return False
 
     cleaned = value.strip().lower()
+
     return cleaned not in ("none", "") and (cleaned.startswith("http://") or cleaned.startswith("https://"))
 
 if _is_valid_proxy(http_proxy) and _is_valid_proxy(https_proxy):

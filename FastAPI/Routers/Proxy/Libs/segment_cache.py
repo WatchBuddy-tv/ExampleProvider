@@ -33,10 +33,12 @@ class SegmentCache:
             if time() - created_at > self.hard_ttl_seconds:
                 del self._cache[url]
                 self._total_size -= size
+
                 return None
 
             # Last access time'ı güncelle (LRU için)
             self._cache[url] = (content, created_at, time(), size)
+
             return content
 
     async def set(self, url: str, content: bytes):

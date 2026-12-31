@@ -83,6 +83,7 @@ async def load_item(request: Request, plugin: str = None, encoded_url: str = Non
                 if not result:
                     _negative_cache[cache_key] = (time.time(), "Item not found")
                     _prune_bounded_cache(_negative_cache, _NEG_CACHE_MAX_ENTRIES)
+
                     return JSONResponse(status_code=404, content={"error" : "Item not found."})
 
                 result.url = quote_plus(result.url)
@@ -92,14 +93,17 @@ async def load_item(request: Request, plugin: str = None, encoded_url: str = Non
                         episode.url = quote_plus(episode.url)
 
                 _positive_cache.set(cache_key, result)
+
                 return {**api_v1_global_message, "result" : result}
             except asyncio.TimeoutError:
                 _negative_cache[cache_key] = (time.time(), "Timeout")
                 _prune_bounded_cache(_negative_cache, _NEG_CACHE_MAX_ENTRIES)
+
                 return JSONResponse(status_code=504, content={"error" : "Item load timed out."})
             except Exception as e:
                 _negative_cache[cache_key] = (time.time(), str(e))
                 _prune_bounded_cache(_negative_cache, _NEG_CACHE_MAX_ENTRIES)
+
                 return JSONResponse(status_code=500, content={"error" : str(e)})
 
     # Create task and track it

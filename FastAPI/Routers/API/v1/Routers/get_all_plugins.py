@@ -40,4 +40,5 @@ async def get_all_plugins(request: Request):
             continue
 
     _all_plugins_cache = all_plugins
+
     return {**api_v1_global_message, "result" : all_plugins}

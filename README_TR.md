@@ -121,7 +121,7 @@ class MyPlugin(PluginBase):
     async def load_links(self, url: str) -> list[ExtractResult]:
         # self.collect_results(results, data)  — extract sonuçlarını topla (list/tekil/None)
         # self.deduplicate(results)             — URL bazlı tekrar kaldırma
-        # await self.async_cf_get(url)          — tarayıcı oturumuyla istek (async)
+        # await self.http.get(url)              — tarayıcı oturumuyla istek (async)
         # Engine load_links sonrası otomatik sync_subtitles çalıştırır
         return links
 ```

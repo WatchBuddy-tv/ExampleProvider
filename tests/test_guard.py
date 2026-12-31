@@ -31,6 +31,13 @@ class GuardTests(IsolatedAsyncioTestCase):
         self.assertEqual(await self.status(PROXY, {"Cf-Connecting-Ip" : ALLOWED}), 200)
         self.assertEqual(await self.status(PROXY, {"X-Forwarded-For" : f"{OTHER}, {ALLOWED}"}), 200)
 
+    async def test_proxy_on_any_private_network_passes_the_visitor_address(self):
+        for proxy in ("192.168.1.10", "172.17.0.1", PROXY, "10.0.0.5"):
+            for header in ("Cf-Connecting-Ip", "X-Forwarded-For"):
+                with self.subTest(proxy=proxy, header=header), patch.object(_guard, "_rate_limit_hits", {}):
+                    self.assertEqual(await self.status(proxy, {header : ALLOWED}), 200)
+                    self.assertEqual([client for client, _ in _guard._rate_limit_hits], [ALLOWED])
+
     async def test_unlisted_hosting_is_blocked(self):
         self.assertEqual(await self.status(OTHER), 403)
         self.assertEqual(await self.status(PROXY, {"Cf-Connecting-Ip" : OTHER}), 403)

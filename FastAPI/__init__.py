@@ -8,7 +8,7 @@ from fastapi.responses                import JSONResponse, HTMLResponse, Redirec
 from .Settings                        import PROJECT, HOST, PORT, PROVIDER_NAME, PROVIDER_DESCRIPTION, PROXY_URL, PROXY_FALLBACK_URL, PROXIES
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from contextlib                       import asynccontextmanager
-from Kekik.cli                        import konsol
+from Kekik.konsol                     import konsol
 from contextlib                       import suppress
 import asyncio
 
@@ -21,7 +21,7 @@ async def _check_plugin(name: str, plugin, sem: asyncio.Semaphore) -> tuple[str,
 
     async with sem:
         try:
-            istek = await plugin.httpx.get(plugin.main_url)
+            istek = await plugin.http.get(plugin.main_url, strict=False)
             return name, istek.status_code == 200, istek.status_code
         except Exception:
             return name, False, None

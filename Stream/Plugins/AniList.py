@@ -25,7 +25,7 @@ class AniList(PluginBase):
 
     async def _query(self, query: str, variables: dict) -> dict:
         """Helper to send GraphQL queries"""
-        req = await self.httpx.post(self.API_URL, json={'query' : query, 'variables' : variables})
+        req = await self.http.post(self.API_URL, json={'query' : query, 'variables' : variables}, strict=False)
         return req.json().get('data', {}) if req.status_code == 200 else {}
 
     async def get_main_page(self, page: int, url: str, category: str) -> list[MainPageResult]:

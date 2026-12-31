@@ -136,6 +136,7 @@ def detect_hls_from_url(url: str) -> bool:
         "/ld.php",
         "embed/sheila"
     )
+
     return any(x in url_lower for x in indicators)
 
 def is_hls_segment(url: str) -> bool:
@@ -148,6 +149,7 @@ def is_hls_segment(url: str) -> bool:
 
     # Segment göstergeleri (standalone .mp4 hariç — tam dosya belleğe okunmasın)
     segment_indicators = (".ts", ".m4s", ".aac", "seg-", "chunk-", "fragment", ".png", ".jpg", ".jpeg")
+
     return any(indicator in url_lower for indicator in segment_indicators)
 
 def rewrite_hls_manifest(
@@ -201,6 +203,7 @@ def rewrite_hls_manifest(
                         proxy_url += '&force_proxy=1'
 
                     proxy_url += extra_headers_q
+
                     return f'URI="{proxy_url}"'
 
                 # Segment ise doğrudan CDN

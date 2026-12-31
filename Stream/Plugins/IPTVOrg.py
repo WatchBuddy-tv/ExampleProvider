@@ -62,8 +62,7 @@ class IPTVOrg(PluginBase):
             self.main_page = dict(cls._main_page_cache)
             return cls._playlist_cache
 
-        istek = await self.httpx.get(self.main_url)
-        istek.raise_for_status()
+        istek = await self.http.get(self.main_url)
 
         playlist   = []
         extinf_raw = None
@@ -81,6 +80,7 @@ class IPTVOrg(PluginBase):
                 title      = extinf_eslesme.group(2).strip() or "İsimsiz Kanal"
                 user_agent = None
                 referer    = None
+
                 continue
 
             if ua_eslesme := self.user_agent_re.search(satir):

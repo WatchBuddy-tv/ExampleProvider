@@ -76,6 +76,7 @@ async def extract(request: Request, encoded_url: str = None, encoded_referer: st
         if not extractor:
             _negative_cache[encoded_url] = (time.time(), "Extractor not found")
             _prune_bounded_cache(_negative_cache, _NEG_CACHE_MAX_ENTRIES)
+
             return JSONResponse(status_code=404, content={"error" : "Extractor not found."})
 
         sem = await _get_domain_semaphore(encoded_url)
@@ -90,10 +91,12 @@ async def extract(request: Request, encoded_url: str = None, encoded_referer: st
             except asyncio.TimeoutError:
                 _negative_cache[encoded_url] = (time.time(), "Timeout")
                 _prune_bounded_cache(_negative_cache, _NEG_CACHE_MAX_ENTRIES)
+
                 return JSONResponse(status_code=504, content={"error" : "Extraction timed out."})
             except Exception as e:
                 _negative_cache[encoded_url] = (time.time(), str(e))
                 _prune_bounded_cache(_negative_cache, _NEG_CACHE_MAX_ENTRIES)
+
                 return JSONResponse(status_code=500, content={"error" : str(e)})
 
     # Create task and track it

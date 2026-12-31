@@ -17,8 +17,8 @@ class GenericSampleExtractor(ExtractorBase):
         The extraction logic orchestrates the handshake with the video host.
         """
         # 1. Initialize session with the specified host
-        # Base headers are pre-loaded in self.httpx
-        response = await self.httpx.get(
+        # Base headers are pre-loaded in self.http
+        response = await self.http.get(
             url     = url,
             headers = {"Referer" : referer or self.main_url}
         )
@@ -41,6 +41,6 @@ class GenericSampleExtractor(ExtractorBase):
             url        = final_stream_url,
             name       = self.name,
             referer    = url, # Some hosts expect the page address on segment requests
-            user_agent = self.httpx.headers.get("User-Agent"),
+            user_agent = self.http.headers.get("User-Agent"),
             subtitles  = []   # Add logic to parse <track> or JSON subtitles here
         )

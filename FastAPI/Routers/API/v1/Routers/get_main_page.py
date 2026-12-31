@@ -46,4 +46,5 @@ async def get_main_page(request: Request, plugin: str = None, page: int = 1, enc
         return result
 
     result = await _dedup.run(cache_key, _load)
+
     return {**api_v1_global_message, "result" : result}

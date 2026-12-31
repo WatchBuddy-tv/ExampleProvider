@@ -2,6 +2,7 @@
 
 from ..          import app as kekik_FastAPI, Request, Response
 from ._IP_Log    import ip_log
+from Kekik.api   import request_ip
 from collections import defaultdict, deque
 from ipaddress   import ip_address
 from time        import time
@@ -48,17 +49,12 @@ def _prune_rate_limit_hits(now: float, cutoff: float):
     for key in stale_keys:
         _rate_limit_hits.pop(key, None)
 
-def _is_allowed(request: Request) -> bool:
-    """İstemci adresi muaf listede mi; başlık yalnız yerel ağdaki proxy'den gelen bağlantıda ve proxy'nin yazdığı değerden okunur."""
+def _is_allowed(client_ip: str) -> bool:
+    """İstemci adresi muaf listede mi."""
     try:
-        address = ip_address(request.client.host)
-        if address.is_private:
-            last_hop = request.headers.get("X-Forwarded-For", "").split(",")[-1].strip()
-            address  = ip_address(request.headers.get("Cf-Connecting-Ip") or last_hop or request.client.host)
+        return ip_address(client_ip) in _ALLOWED_IPS
     except ValueError:
         return False
-
-    return address in _ALLOWED_IPS
 
 async def _check_ip_rate_limit(client_ip: str, request: Request) -> tuple[bool, int]:
     if not _RATE_LIMIT_ENABLED:
@@ -94,9 +90,7 @@ async def _check_ip_rate_limit(client_ip: str, request: Request) -> tuple[bool, 
 @kekik_FastAPI.middleware("http")
 async def guvenlik_duvari(request: Request, call_next):
     # ! 1. IP Tespiti
-    fw_for    = request.headers.get("X-Forwarded-For")
-    cf_ip     = request.headers.get("Cf-Connecting-Ip")
-    client_ip = cf_ip or (fw_for.split(",")[0].strip() if fw_for else request.client.host)
+    client_ip = request_ip(request)
 
     # ! 2. Manuel IP Engelleme
     if client_ip in _BLOCKED_IPS:
@@ -112,7 +106,7 @@ async def guvenlik_duvari(request: Request, call_next):
         )
 
     # ! 4. ISP / Veri Merkezi Bloklama
-    if _ALLOWED_IPS and _is_allowed(request):
+    if _ALLOWED_IPS and _is_allowed(client_ip):
         return await call_next(request)
 
     if client_ip in _ISP_CACHE:

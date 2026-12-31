@@ -17,7 +17,7 @@ class NoTorrentExtractor(ExtractorBase):
         """
         if "redirect" in url:
             # Follow redirects to get the final stream URL
-            response  = await self.httpx.get(url, follow_redirects=True)
+            response  = await self.http.get(url)
             final_url = str(response.url)
         else:
             final_url = url
@@ -26,6 +26,6 @@ class NoTorrentExtractor(ExtractorBase):
             url        = final_url,
             name       = self.name,
             referer    = referer or url,
-            user_agent = self.httpx.headers.get("User-Agent"),
+            user_agent = self.http.headers.get("User-Agent"),
             subtitles  = []
         )

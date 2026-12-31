@@ -64,7 +64,7 @@ class RareFilmm(PluginBase):
         """
         Fetches and parses the main gallery items based on the provided category URL.
         """
-        response = await self.httpx.get(f"{url}{page}")
+        response = await self.http.get(f"{url}{page}")
         helper   = HTMLHelper(response.text)
 
         results  = []
@@ -90,7 +90,7 @@ class RareFilmm(PluginBase):
         """
         Executes a remote search on the provider website.
         """
-        response = await self.httpx.get(f"{self.main_url}?s={query}")
+        response = await self.http.get(f"{self.main_url}?s={query}")
         helper   = HTMLHelper(response.text)
 
         results  = []
@@ -115,7 +115,7 @@ class RareFilmm(PluginBase):
         """
         Retrieves detailed metadata for a specific media content.
         """
-        response = await self.httpx.get(url)
+        response = await self.http.get(url)
         helper   = HTMLHelper(response.text)
 
         title       = helper.select_text("h1.entry-title")
@@ -146,7 +146,7 @@ class RareFilmm(PluginBase):
         """
         Identifies and yields playable video sources (embeds or direct streams).
         """
-        response = await self.httpx.get(url)
+        response = await self.http.get(url)
         helper   = HTMLHelper(response.text)
 
         tasks    = []
