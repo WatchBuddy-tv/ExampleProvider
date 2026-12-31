@@ -165,3 +165,4 @@ __data_dump/
 **/**.min.js
 **/**.min.css
 uv.lock
+Logs/
