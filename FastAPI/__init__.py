@@ -1,14 +1,15 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from fastapi                 import FastAPI, APIRouter, Request, Response, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.staticfiles     import StaticFiles
-from fastapi.responses       import JSONResponse, HTMLResponse, RedirectResponse, PlainTextResponse, FileResponse, StreamingResponse
-from .Settings               import PROJECT, HOST, PORT, PROVIDER_NAME, PROVIDER_DESCRIPTION, PROXY_URL, PROXY_FALLBACK_URL, PROXIES
-from contextlib              import asynccontextmanager
-from Kekik.cli               import konsol
-from contextlib              import suppress
+from fastapi                          import FastAPI, APIRouter, Request, Response, HTTPException
+from fastapi.middleware.cors          import CORSMiddleware
+from fastapi.middleware.gzip          import GZipMiddleware
+from fastapi.staticfiles              import StaticFiles
+from fastapi.responses                import JSONResponse, HTMLResponse, RedirectResponse, PlainTextResponse, FileResponse, StreamingResponse
+from .Settings                        import PROJECT, HOST, PORT, PROVIDER_NAME, PROVIDER_DESCRIPTION, PROXY_URL, PROXY_FALLBACK_URL, PROXIES
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+from contextlib                       import asynccontextmanager
+from Kekik.cli                        import konsol
+from contextlib                       import suppress
 import asyncio
 
 _availability_checked = False
@@ -71,6 +72,9 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title=PROJECT, lifespan=lifespan)
 
 # ! ----------------------------------------» Middlewares
+
+# Korumadan önce eklenen içte kalır: koruma gerçek bağlantı adresini, yönlendiriciler proxy'nin bildirdiği adresi ve şemayı görür.
+app.add_middleware(ProxyHeadersMiddleware, trusted_hosts="*")
 
 from .Modules import _guard
 

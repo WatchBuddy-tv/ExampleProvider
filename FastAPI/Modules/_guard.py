@@ -3,6 +3,7 @@
 from ..          import app as kekik_FastAPI, Request, Response
 from ._IP_Log    import ip_log
 from collections import defaultdict, deque
+from ipaddress   import ip_address
 from time        import time
 import asyncio, os
 
@@ -13,6 +14,7 @@ _BLOCKED_ISPS                = [
     "vultr", "choopa", "m247", "alexhost", "datacamp", "zenlayer", "carat",
     "unitas", "alastyr", "veridyen", "radore", "dgn", "premierdc", "netasistan", "hosting", "datacenter"
 ]
+_ALLOWED_IPS                 = {ip_address(ip.strip()) for ip in os.getenv("ALLOWED_IPS", "").split(",") if ip.strip()}
 _RATE_LIMIT_ENABLED          = (os.getenv("RATE_LIMIT_ENABLED", "true") or "true").strip().lower() in ("1", "true", "yes", "on")
 _RATE_LIMIT_MAX_REQUESTS     = int(os.getenv("RATE_LIMIT_MAX_REQUESTS", "180") or "180")
 _RATE_LIMIT_WINDOW_SECONDS   = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60") or "60")
@@ -46,6 +48,18 @@ def _prune_rate_limit_hits(now: float, cutoff: float):
     for key in stale_keys:
         _rate_limit_hits.pop(key, None)
 
+def _is_allowed(request: Request) -> bool:
+    """İstemci adresi muaf listede mi; başlık yalnız yerel ağdaki proxy'den gelen bağlantıda ve proxy'nin yazdığı değerden okunur."""
+    try:
+        address = ip_address(request.client.host)
+        if address.is_private:
+            last_hop = request.headers.get("X-Forwarded-For", "").split(",")[-1].strip()
+            address  = ip_address(request.headers.get("Cf-Connecting-Ip") or last_hop or request.client.host)
+    except ValueError:
+        return False
+
+    return address in _ALLOWED_IPS
+
 async def _check_ip_rate_limit(client_ip: str, request: Request) -> tuple[bool, int]:
     if not _RATE_LIMIT_ENABLED:
         return True, 0
@@ -74,6 +88,7 @@ async def _check_ip_rate_limit(client_ip: str, request: Request) -> tuple[bool, 
             return False, retry_after
 
         hits.append(now)
+
         return True, 0
 
 @kekik_FastAPI.middleware("http")
@@ -97,6 +112,9 @@ async def guvenlik_duvari(request: Request, call_next):
         )
 
     # ! 4. ISP / Veri Merkezi Bloklama
+    if _ALLOWED_IPS and _is_allowed(request):
+        return await call_next(request)
+
     if client_ip in _ISP_CACHE:
         isp_bilgisi = _ISP_CACHE[client_ip]
     else:
