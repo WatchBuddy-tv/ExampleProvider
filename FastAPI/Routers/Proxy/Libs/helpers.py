@@ -117,6 +117,10 @@ def prepare_response_headers(response_headers: dict, url: str, detected_content_
         if val := response_headers.get(header):
             headers[header.title()] = val
 
+    # Sıkıştırılmış gövde açılarak verilir, kaynağın yazdığı boy ona uymaz
+    if response_headers.get("content-encoding"):
+        headers.pop("Content-Length", None)
+
     # Zorunlu headerlar
     if "Accept-Ranges" not in headers:
         headers["Accept-Ranges"] = "bytes"
