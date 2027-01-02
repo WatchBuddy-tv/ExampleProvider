@@ -33,8 +33,6 @@ async def lifespan(app: FastAPI):
     async with _availability_lock:
         if not _availability_checked:
             try:
-                from Stream import plugin_manager  # noqa: lazy — Stream, PROXIES'i bu modülden alır
-
                 plugin_items = list(plugin_manager.plugins.items())
                 sem          = asyncio.Semaphore(10)
                 checks       = [_check_plugin(name, plugin, sem) for name, plugin in plugin_items]
@@ -84,6 +82,7 @@ from .Routers.Home.Routers   import home_router
 from .Routers.API.v1.Routers import api_v1_router
 from .Routers.Proxy.Routers  import proxy_router
 from .Routers.Proxy.Libs     import shared_client
+from Stream                  import plugin_manager
 
 app.include_router(home_router)
 app.include_router(api_v1_router)

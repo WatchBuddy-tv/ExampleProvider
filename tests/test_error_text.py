@@ -1,11 +1,10 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from FastAPI                    import app
-from Stream                     import extractor_manager, plugin_manager
-from FastAPI.Routers.Proxy.Libs import shared_client
-from Kekik.asgi                 import app_client
-from unittest                   import IsolatedAsyncioTestCase, main
-from unittest.mock              import AsyncMock, Mock, patch
+from FastAPI       import app, shared_client
+from Stream        import extractor_manager, plugin_manager
+from Kekik.asgi    import app_client
+from unittest      import IsolatedAsyncioTestCase, main
+from unittest.mock import AsyncMock, Mock, patch
 
 SECRET = "http://kullanici:parola@ic-vekil:3128"
 
