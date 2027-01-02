@@ -3,7 +3,8 @@
 from fastapi          import Request
 from urllib.parse     import unquote, urljoin, quote
 from FastAPI.Settings import PROXIES
-import httpx, traceback, re, json
+from Kekik.http       import HttpClient, Response
+import traceback, re, json
 
 def parse_extra_headers(raw: str | None) -> dict[str, str] | None:
     """'extra_headers' query param'ını (JSON obje) dict'e çözer. Bozuk/boş girişte sessizce None döner."""
@@ -18,14 +19,16 @@ def parse_extra_headers(raw: str | None) -> dict[str, str] | None:
 
 _proxy_url = PROXIES.get("https") or PROXIES.get("http") if PROXIES else None
 
-# Global shared AsyncClient for video and subtitle proxying
-shared_client = httpx.AsyncClient(
-    follow_redirects = True,
-    timeout          = httpx.Timeout(connect=10.0, read=60.0, write=10.0, pool=10.0),
-    verify           = False,
-    proxy            = _proxy_url,
-)
+# Video ve altyazı isteklerinin ortak istemcisi; uygulamayla açılıp kapanır
+shared_client = HttpClient("ExampleProvider")
 
+# Bağlantı 10 sn'de kurulur; akış, 60 sn (ikisinin toplamı) veri gelmezse kesilir
+SOURCE_OPTIONS = {
+    "timeout"      : (10, 50),
+    "verify"       : False,
+    "proxy"        : _proxy_url,
+    "http_version" : "v1",
+}
 
 DEFAULT_USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_5)"
 DEFAULT_REFERER    = "https://twitter.com/"
@@ -239,17 +242,22 @@ def rewrite_hls_manifest(
 
     return '\n'.join(new_lines).encode('utf-8')
 
-async def stream_wrapper(response: httpx.Response):
-    """Response içeriğini yield eder ve bağlantıyı güvenle kapatır"""
+async def stream_wrapper(response: Response):
+    """Gövdeyi DEFAULT_CHUNK_SIZE'lık parçalarla verir; okur koparsa kaynak bağlantısını kapatır"""
+    # curl en çok 16 KB'lık parça verir; tek tek gönderilince 200 MB'ın işlemci süresi 2,5 sn'den 8 sn'ye çıkıyordu
+    waiting = bytearray()
     try:
-        async for chunk in response.aiter_bytes(chunk_size=DEFAULT_CHUNK_SIZE):
-            yield chunk
-    except GeneratorExit:
-        pass
-    except Exception as e:
-        print(f"Stream error: {str(e)}")
-    except BaseException:
-        pass
+        try:
+            async for chunk in response.aiter_content():
+                waiting += chunk
+                if len(waiting) >= DEFAULT_CHUNK_SIZE:
+                    yield bytes(waiting)
+                    waiting.clear()
+        except Exception as e:
+            print(f"Stream error: {str(e)}")
+
+        if waiting:
+            yield bytes(waiting)
     finally:
         await response.aclose()
 

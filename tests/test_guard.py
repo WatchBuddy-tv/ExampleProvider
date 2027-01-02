@@ -2,7 +2,7 @@
 
 from FastAPI         import app
 from FastAPI.Modules import _guard
-from httpx           import ASGITransport, AsyncClient
+from Kekik.asgi      import app_client
 from ipaddress       import ip_address
 from unittest        import IsolatedAsyncioTestCase, main
 from unittest.mock   import AsyncMock, patch
@@ -20,7 +20,7 @@ class GuardTests(IsolatedAsyncioTestCase):
             patch.object(_guard, "_ALLOWED_IPS", {ip_address(ALLOWED)}),
             patch.object(_guard, "ip_log", AsyncMock(return_value={"isp" : "Example Hosting"})),
         ):
-            async with AsyncClient(transport=ASGITransport(app=app, client=(peer, 1234)), base_url="http://provider") as client:
+            async with app_client(app, peer, "http://provider") as client:
                 return await client.get("/api/v1/schema", headers=headers)
 
     async def status(self, *args) -> int:

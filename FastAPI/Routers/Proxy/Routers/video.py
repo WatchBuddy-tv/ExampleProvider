@@ -4,7 +4,7 @@ from FastAPI              import Request, Response, StreamingResponse
 from starlette.background import BackgroundTask
 from fastapi.responses    import StreamingResponse
 from .                    import proxy_router
-from ..Libs.helpers       import prepare_request_headers, prepare_response_headers, detect_hls_from_url, stream_wrapper, rewrite_hls_manifest, is_hls_segment, shared_client, parse_extra_headers
+from ..Libs.helpers       import prepare_request_headers, prepare_response_headers, detect_hls_from_url, stream_wrapper, rewrite_hls_manifest, is_hls_segment, shared_client, SOURCE_OPTIONS, parse_extra_headers
 from ..Libs.segment_cache import segment_cache
 from urllib.parse         import unquote
 
@@ -42,13 +42,9 @@ async def video_proxy(
                 },
             )
 
-    # Re-use global shared client
-    client = shared_client
-
     try:
         # GET isteğini başlat
-        req      = client.build_request("GET", decoded_url, headers=request_headers)
-        response = await client.send(req, stream=True)
+        response = await shared_client.get(decoded_url, headers=request_headers, stream=True, **SOURCE_OPTIONS)
 
         if response.status_code >= 400:
             await response.aclose()
@@ -64,7 +60,7 @@ async def video_proxy(
         detected_content_type = "application/vnd.apple.mpegurl" if is_hls else None
 
         # Response headerlarını hazırla
-        final_headers = prepare_response_headers(dict(response.headers), decoded_url, detected_content_type)
+        final_headers = prepare_response_headers(response.headers, decoded_url, detected_content_type)
         # HEAD isteği ise stream yapma, kapat ve dön
         if request.method == "HEAD":
             await response.aclose()
@@ -78,8 +74,7 @@ async def video_proxy(
         # HLS manifest ise içeriği yeniden yaz
         if is_hls:
             # Tüm içeriği oku
-            content = await response.aread()
-            await response.aclose()
+            content = await response.acontent()
 
             # Manifest URL'lerini yeniden yaz
             rewritten_content = rewrite_hls_manifest(content, decoded_url, referer, user_agent, is_force_proxy, parsed_extra_headers)
@@ -99,8 +94,7 @@ async def video_proxy(
             content_length = int(response.headers.get("content-length", "0"))
             # Sadece bilinen ve makul boyutlu (<= 5MB) segmentleri belleğe al
             if 0 < content_length <= 5 * 1024 * 1024:
-                content = await response.aread()
-                await response.aclose()
+                content = await response.acontent()
 
                 # Cache'e ekle
                 await segment_cache.set(decoded_url, content)

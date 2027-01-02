@@ -3,8 +3,7 @@ name            = "ExampleProvider"
 version         = "0.1.0"
 requires-python = ">=3.14"
 dependencies    = [
-    "Kekik[api]",
-    "httpx[http2]",
+    "Kekik[api,http]",
     "fastapi",
     "uvicorn",
     "uvloop; sys_platform != 'win32'",
@@ -16,6 +15,9 @@ dependencies    = [
     "KekikStream",
     "yt-dlp[default,curl-cffi]",
 ]
+
+[dependency-groups]
+dev = ["Kekik[asgi]"]
 
 [build-system]
 requires      = ["setuptools"]

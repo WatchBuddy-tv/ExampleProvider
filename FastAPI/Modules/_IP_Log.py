@@ -1,11 +1,11 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from httpx import AsyncClient
+from Kekik.http import HttpClient
 
 _ip_cache: dict[str, dict[str, str]] = {}
 
-async def _ip_api_com(oturum: AsyncClient, hedef_ip: str) -> dict[str, str] | None:
-    response = await oturum.get(f"http://ip-api.com/json/{hedef_ip}?fields=status,country,regionName,city,isp,org,as", timeout=5)
+async def _ip_api_com(oturum: HttpClient, hedef_ip: str) -> dict[str, str] | None:
+    response = await oturum.get(f"http://ip-api.com/json/{hedef_ip}?fields=status,country,regionName,city,isp,org,as")
     veri     = response.json()
     if veri.get("status") == "fail":
         return None
@@ -19,8 +19,8 @@ async def _ip_api_com(oturum: AsyncClient, hedef_ip: str) -> dict[str, str] | No
         "host"   : veri.get("as") or ""
     }
 
-async def _ipapi_co(oturum: AsyncClient, hedef_ip: str) -> dict[str, str] | None:
-    response = await oturum.get(f"https://ipapi.co/{hedef_ip}/json/", timeout=5)
+async def _ipapi_co(oturum: HttpClient, hedef_ip: str) -> dict[str, str] | None:
+    response = await oturum.get(f"https://ipapi.co/{hedef_ip}/json/")
     veri     = response.json()
     if veri.get("error"):
         return None
@@ -34,8 +34,8 @@ async def _ipapi_co(oturum: AsyncClient, hedef_ip: str) -> dict[str, str] | None
         "host"   : veri.get("asn") or ""
     }
 
-async def _ipinfo_io(oturum: AsyncClient, hedef_ip: str) -> dict[str, str] | None:
-    response = await oturum.get(f"https://ipinfo.io/{hedef_ip}/json", timeout=5)
+async def _ipinfo_io(oturum: HttpClient, hedef_ip: str) -> dict[str, str] | None:
+    response = await oturum.get(f"https://ipinfo.io/{hedef_ip}/json")
     veri     = response.json()
     if "bogon" in veri or not veri.get("country"):
         return None
@@ -58,7 +58,7 @@ async def ip_log(hedef_ip: str) -> dict[str, str]:
 
     sonuc = {"hata" : "Veri Bulunamadı.."}
 
-    async with AsyncClient(follow_redirects=True) as oturum:
+    async with HttpClient("ExampleProvider", timeout=5) as oturum:
         for provider in _PROVIDERS:
             try:
                 veri = await provider(oturum, hedef_ip)

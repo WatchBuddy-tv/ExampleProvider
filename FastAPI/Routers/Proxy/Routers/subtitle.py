@@ -2,7 +2,7 @@
 
 from FastAPI        import Request, Response
 from .              import proxy_router
-from ..Libs.helpers import prepare_request_headers, process_subtitle_content, CORS_HEADERS, shared_client
+from ..Libs.helpers import prepare_request_headers, process_subtitle_content, CORS_HEADERS, shared_client, SOURCE_OPTIONS
 from urllib.parse   import unquote
 
 @proxy_router.get("/subtitle")
@@ -12,7 +12,7 @@ async def subtitle_proxy(request: Request, url: str, referer: str = None, user_a
         decoded_url     = unquote(url)
         request_headers = prepare_request_headers(request, decoded_url, referer, user_agent)
 
-        response = await shared_client.get(decoded_url, headers=request_headers)
+        response = await shared_client.get(decoded_url, headers=request_headers, **SOURCE_OPTIONS)
 
         if response.status_code >= 400:
             return Response(

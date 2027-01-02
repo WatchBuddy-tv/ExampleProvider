@@ -62,12 +62,8 @@ async def lifespan(app: FastAPI):
             except Exception as error:
                 konsol.log(f"[yellow][!] Plugin availability check skipped: {error}")
 
-    yield
-
-    # Shutdown
-    with suppress(Exception):
-        from .Routers.Proxy.Libs.helpers import shared_client
-        await shared_client.aclose()
+    async with shared_client:
+        yield
 
 app = FastAPI(title=PROJECT, lifespan=lifespan)
 
@@ -87,6 +83,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 from .Routers.Home.Routers   import home_router
 from .Routers.API.v1.Routers import api_v1_router
 from .Routers.Proxy.Routers  import proxy_router
+from .Routers.Proxy.Libs     import shared_client
 
 app.include_router(home_router)
 app.include_router(api_v1_router)
