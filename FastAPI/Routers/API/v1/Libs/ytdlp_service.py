@@ -102,7 +102,6 @@ async def _extract_with_ytdlp(url: str, user_agent: str | None = None, referer: 
             raise
 
         if process.returncode != 0:
-            error_msg = stderr.decode() if stderr else "Unknown error"
             return None
 
         # JSON parse
@@ -136,11 +135,5 @@ async def _extract_with_ytdlp(url: str, user_agent: str | None = None, referer: 
             "http_headers" : {k.lower() : v for k, v in info.get("http_headers", {}).items()}
         }
 
-    except asyncio.TimeoutError:
-        return None
-    except json.JSONDecodeError as e:
-        return None
-    except FileNotFoundError:
-        return None
-    except Exception as e:
+    except Exception:
         return None

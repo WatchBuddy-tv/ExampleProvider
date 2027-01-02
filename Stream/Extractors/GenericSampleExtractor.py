@@ -1,7 +1,6 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
 from KekikStream.Core import ExtractorBase, ExtractResult
-from typing           import Optional
 import re
 
 class GenericSampleExtractor(ExtractorBase):
@@ -12,7 +11,7 @@ class GenericSampleExtractor(ExtractorBase):
     name     = "GenericResolver"
     main_url = "https://example-hosting.com"
 
-    async def extract(self, url: str, referer: Optional[str] = None) -> ExtractResult:
+    async def extract(self, url: str, referer: str | None = None) -> ExtractResult:
         """
         The extraction logic orchestrates the handshake with the video host.
         """

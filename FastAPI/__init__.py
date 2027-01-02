@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
     async with _availability_lock:
         if not _availability_checked:
             try:
-                from Stream import plugin_manager
+                from Stream import plugin_manager  # noqa: lazy — Stream, PROXIES'i bu modülden alır
 
                 plugin_items = list(plugin_manager.plugins.items())
                 sem          = asyncio.Semaphore(10)

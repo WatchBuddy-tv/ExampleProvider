@@ -1,9 +1,9 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from ..          import app as kekik_FastAPI, Request, Response
+from ..          import app, Request, Response
 from ._IP_Log    import ip_log
 from Kekik.api   import request_ip
-from collections import defaultdict, deque
+from collections import deque
 from ipaddress   import ip_address
 from time        import time
 import asyncio, os
@@ -87,7 +87,7 @@ async def _check_ip_rate_limit(client_ip: str, request: Request) -> tuple[bool, 
 
         return True, 0
 
-@kekik_FastAPI.middleware("http")
+@app.middleware("http")
 async def guvenlik_duvari(request: Request, call_next):
     # ! 1. IP Tespiti
     client_ip = request_ip(request)

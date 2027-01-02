@@ -308,7 +308,7 @@ def process_subtitle_content(content: bytes, content_type: str, url: str) -> byt
                 text = "WEBVTT\n\n" + text
 
             return text.encode("utf-8")
-        except Exception as e:
+        except Exception:
             print(traceback.format_exc())
 
     return content

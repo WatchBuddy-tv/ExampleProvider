@@ -9,9 +9,8 @@ from rich.console import Console
 from rich.table   import Table
 from rich.panel   import Panel
 from rich.text    import Text
-from rich.box     import ROUNDED, HEAVY_EDGE, SIMPLE_HEAD
+from rich.box     import ROUNDED, HEAVY_EDGE
 from rich.align   import Align
-from rich.live    import Live
 
 # Ensure current directory is in path and models are accessible
 sys.path.append(os.getcwd())
@@ -182,7 +181,6 @@ class ProviderValidator:
                 ep_table.add_column("URL", style=C_INFO, no_wrap=True)
 
                 # Show first 3 and last 1 episodes if too many
-                display_eps = item.episodes
                 if ep_count > 5:
                     for ep in item.episodes[:3]:
                         ep_table.add_row(str(ep.season), str(ep.episode), ep.title, ep.url)
@@ -259,7 +257,7 @@ class ProviderValidator:
                 console.print(f"   {res['status']} {res['message']}")
 
         if last_data:
-            console.print(f"\n [bold white]● load_item[/]")
+            console.print("\n [bold white]● load_item[/]")
             res = await self.test_load_item(plugin, last_data.url)
             report["steps"]["item"] = res["status"]
 
@@ -268,7 +266,7 @@ class ProviderValidator:
                 if isinstance(res["data"], SeriesInfo) and res["data"].episodes:
                     link_url = choice(res["data"].episodes).url
 
-                console.print(f"\n [bold white]● load_links[/]")
+                console.print("\n [bold white]● load_links[/]")
                 res_link = await self.test_load_links(plugin, link_url)
                 report["steps"]["links"] = res_link["status"]
 
@@ -298,7 +296,7 @@ class ProviderValidator:
 
         console.print(Align.center(table))
         footer = Text.assemble(
-            (f"Analytics Ready  •  ", C_MUTED),
+            ("Analytics Ready  •  ", C_MUTED),
             ("✅ SUCCESS ", C_SUCCESS), ("⚠️ PARTIAL ", C_WARN), ("❌ CRITICAL ", C_ERR),
             (f"  •  Time: {elapsed}s", C_MUTED)
         )
