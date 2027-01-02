@@ -2,10 +2,8 @@
 
 from FastAPI              import Request, Response, StreamingResponse
 from starlette.background import BackgroundTask
-from fastapi.responses    import StreamingResponse
 from .                    import proxy_router
-from ..Libs.helpers       import prepare_request_headers, prepare_response_headers, detect_hls_from_url, stream_wrapper, rewrite_hls_manifest, is_hls_segment, shared_client, SOURCE_OPTIONS, parse_extra_headers
-from ..Libs.segment_cache import segment_cache
+from ..Libs               import segment_cache, prepare_request_headers, prepare_response_headers, detect_hls_from_url, stream_wrapper, rewrite_hls_manifest, is_hls_segment, shared_client, SOURCE_OPTIONS, parse_extra_headers
 from urllib.parse         import unquote
 
 @proxy_router.get("/video")
@@ -117,4 +115,4 @@ async def video_proxy(
 
     except Exception as e:
         print(f"Proxy startup error: {str(e)}")
-        return Response(status_code=502, content=f"Proxy Error: {str(e)}")
+        return Response(status_code=502, content="Proxy Error: source could not be read")

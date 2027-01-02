@@ -94,10 +94,11 @@ async def extract(request: Request, encoded_url: str = None, encoded_referer: st
 
                 return JSONResponse(status_code=504, content={"error" : "Extraction timed out."})
             except Exception as e:
-                _negative_cache[encoded_url] = (time.time(), str(e))
+                print(f"Extraction failed: {type(e).__name__}: {e}")
+                _negative_cache[encoded_url] = (time.time(), "Extraction failed")
                 _prune_bounded_cache(_negative_cache, _NEG_CACHE_MAX_ENTRIES)
 
-                return JSONResponse(status_code=500, content={"error" : str(e)})
+                return JSONResponse(status_code=500, content={"error" : "Extraction failed."})
 
     # Create task and track it
     task = asyncio.create_task(_do_extract())

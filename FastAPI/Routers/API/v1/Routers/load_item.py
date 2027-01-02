@@ -101,10 +101,11 @@ async def load_item(request: Request, plugin: str = None, encoded_url: str = Non
 
                 return JSONResponse(status_code=504, content={"error" : "Item load timed out."})
             except Exception as e:
-                _negative_cache[cache_key] = (time.time(), str(e))
+                print(f"Item load failed: {type(e).__name__}: {e}")
+                _negative_cache[cache_key] = (time.time(), "Item load failed")
                 _prune_bounded_cache(_negative_cache, _NEG_CACHE_MAX_ENTRIES)
 
-                return JSONResponse(status_code=500, content={"error" : str(e)})
+                return JSONResponse(status_code=500, content={"error" : "Item load failed."})
 
     # Create task and track it
     task = asyncio.create_task(_do_load())

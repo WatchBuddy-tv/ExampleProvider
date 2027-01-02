@@ -1,9 +1,9 @@
 # Bu araç @keyiflerolsun tarafından | @KekikAkademi için yazılmıştır.
 
-from FastAPI        import Request, Response
-from .              import proxy_router
-from ..Libs.helpers import prepare_request_headers, process_subtitle_content, CORS_HEADERS, shared_client, SOURCE_OPTIONS
-from urllib.parse   import unquote
+from FastAPI      import Request, Response
+from .            import proxy_router
+from ..Libs       import prepare_request_headers, process_subtitle_content, CORS_HEADERS, shared_client, SOURCE_OPTIONS
+from urllib.parse import unquote
 
 @proxy_router.get("/subtitle")
 async def subtitle_proxy(request: Request, url: str, referer: str = None, user_agent: str = None):
@@ -34,7 +34,8 @@ async def subtitle_proxy(request: Request, url: str, referer: str = None, user_a
         )
 
     except Exception as e:
+        print(f"Subtitle proxy error: {str(e)}")
         return Response(
-            content     = f"Proxy error: {str(e)}",
+            content     = "Proxy error: subtitle could not be read",
             status_code = 500
         )
