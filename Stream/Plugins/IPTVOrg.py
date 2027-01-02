@@ -62,15 +62,31 @@ class IPTVOrg(PluginBase):
             self.main_page = dict(cls._main_page_cache)
             return cls._playlist_cache
 
-        istek = await self.http.get(self.main_url)
+        istek    = await self.http.get(self.main_url)
+        playlist = self._parse_playlist(istek.text)
 
+        # Gruplar listedeki sırayla, yinelenmeden
+        gruplar           = (g.strip() for kanal in playlist for g in kanal["group"].split(";"))
+        dinamik_main_page = {"all" : "Tümü"} | {g : g for g in gruplar if g and g != "all"}
+
+        self.main_page           = dinamik_main_page
+        self.__class__.main_page = dict(dinamik_main_page)
+
+        cls._playlist_cache      = playlist
+        cls._playlist_cache_time = now
+        cls._main_page_cache     = dict(dinamik_main_page)
+
+        return playlist
+
+    def _parse_playlist(self, metin: str) -> list[dict]:
+        """M3U metnini kanal listesine çevirir."""
         playlist   = []
         extinf_raw = None
         title      = None
         user_agent = None
         referer    = None
 
-        for ham_satir in istek.text.splitlines():
+        for ham_satir in metin.splitlines():
             satir = ham_satir.strip()
             if not satir:
                 continue
@@ -125,24 +141,6 @@ class IPTVOrg(PluginBase):
                 title      = None
                 user_agent = None
                 referer    = None
-
-        kategoriler = ["all"]
-        for kanal in playlist:
-            grup_raw = kanal["group"]
-            for g in grup_raw.split(";"):
-                g_clean = g.strip()
-                if g_clean and g_clean not in kategoriler:
-                    kategoriler.append(g_clean)
-
-        dinamik_main_page = {"all" : "Tümü"}
-        dinamik_main_page.update({kategori : kategori for kategori in kategoriler if kategori != "all"})
-
-        self.main_page           = dinamik_main_page
-        self.__class__.main_page = dict(dinamik_main_page)
-
-        cls._playlist_cache      = playlist
-        cls._playlist_cache_time = now
-        cls._main_page_cache     = dict(dinamik_main_page)
 
         return playlist
 
